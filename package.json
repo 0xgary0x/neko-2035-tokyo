@@ -1,0 +1,17 @@
+{
+  "name": "tokyo-2035-life-sim",
+  "version": "1.0.0",
+  "description": "NEKO 2035: Shimokita Days — A Three.js 2.5D bipedal animal life-sim set in Tokyo 2035",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 5173",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 5173"
+  },
+  "dependencies": {
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}

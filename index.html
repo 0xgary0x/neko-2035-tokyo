@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NEKO 2035 — Shimokita Days | Tokyo 2035 2.5D Life-Sim</title>
+  <meta name="description" content="A Three.js 2.5D life-sim set in Tokyo 2035 starring Sora the Silver Tabby and bipedal cat, dog, and rabbit neighbors." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Noto+Sans+JP:wght@400;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div id="game-root">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Title / Intro Overlay -->
+    <div id="title-overlay" class="overlay-screen">
+      <div class="title-card">
+        <div class="title-kicker">TOKYO 2035 · SHIMOKITA-NEO WARD</div>
+        <h1 class="title-main">NEKO 2035</h1>
+        <p class="title-sub">Shimokita Days</p>
+        <p class="title-desc">
+          Step into the paws of <strong>Sora</strong>, a bipedal silver tabby cat starting a new life
+          in sun-dappled, solar-neon Tokyo 2035. Befriend your cat, dog, and rabbit neighbors,
+          tend bio-luminescent hydro-planters, run neighborhood errands, and savor slow ramen nights.
+        </p>
+        <div class="title-actions">
+          <button id="btn-start-game" class="btn-primary">Begin Your Day</button>
+          <button id="btn-reset-save" class="btn-ghost" hidden>New Save</button>
+        </div>
+        <div class="title-controls-hint">
+          <span><kbd>WASD</kbd> / <kbd>Arrows</kbd> or <strong>Click</strong> to Walk</span>
+          <span><kbd>Shift</kbd> Jog</span>
+          <span><kbd>E</kbd> / <kbd>Space</kbd> Interact</span>
+          <span><kbd>F</kbd> Wave</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top HUD -->
+    <header id="hud-top" class="hud-layer" hidden>
+      <!-- Left: Sora Status Card -->
+      <div class="status-panel">
+        <div class="avatar-badge" title="Sora — Silver Tabby">
+          <svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true">
+            <!-- Silver tabby cat ears -->
+            <polygon points="8,20 12,5 21,15" fill="#9ea8b3" stroke="#363d46" stroke-width="2" />
+            <polygon points="40,20 36,5 27,15" fill="#9ea8b3" stroke="#363d46" stroke-width="2" />
+            <polygon points="11,17 13,9 18,15" fill="#efb6be" />
+            <polygon points="37,17 35,9 30,15" fill="#efb6be" />
+            <!-- Head -->
+            <ellipse cx="24" cy="27" rx="16" ry="14" fill="#b8c1ca" stroke="#363d46" stroke-width="2" />
+            <!-- Tabby M forehead stripes -->
+            <path d="M18,16 L20,21 L24,17 L28,21 L30,16" fill="none" stroke="#3d4550" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            <!-- Cheek stripes -->
+            <line x1="10" y1="26" x2="15" y2="27" stroke="#47505c" stroke-width="1.8" stroke-linecap="round" />
+            <line x1="10" y1="30" x2="15" y2="30" stroke="#47505c" stroke-width="1.8" stroke-linecap="round" />
+            <line x1="38" y1="26" x2="33" y2="27" stroke="#47505c" stroke-width="1.8" stroke-linecap="round" />
+            <line x1="38" y1="30" x2="33" y2="30" stroke="#47505c" stroke-width="1.8" stroke-linecap="round" />
+            <!-- White muzzle -->
+            <ellipse cx="24" cy="33" rx="6.5" ry="4.5" fill="#f3f5f7" />
+            <!-- Emerald eyes -->
+            <circle cx="18" cy="26" r="2.7" fill="#1e242b" />
+            <circle cx="30" cy="26" r="2.7" fill="#1e242b" />
+            <circle cx="18.6" cy="25.2" r="1.1" fill="#4fd1b5" />
+            <circle cx="30.6" cy="25.2" r="1.1" fill="#4fd1b5" />
+            <!-- Pink nose & smile -->
+            <polygon points="22.5,31 25.5,31 24,32.8" fill="#e58894" />
+            <path d="M21.5,34 Q24,36 26.5,34" fill="none" stroke="#363d46" stroke-width="1.4" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div class="status-info">
+          <div class="status-row-top">
+            <span class="player-name">Sora</span>
+            <span class="species-tag">Silver Tabby</span>
+            <span id="hud-clock" class="clock-pill">Day 1 · 08:30</span>
+            <span id="hud-phase" class="phase-pill">Morning</span>
+          </div>
+          <div class="bars-row">
+            <div class="stat-bar-wrap" title="Energy">
+              <span class="stat-label">EN</span>
+              <div class="stat-track"><div id="bar-energy" class="stat-fill energy" style="width: 92%"></div></div>
+              <span id="val-energy" class="stat-num">92</span>
+            </div>
+            <div class="stat-bar-wrap" title="Mood">
+              <span class="stat-label">MO</span>
+              <div class="stat-track"><div id="bar-mood" class="stat-fill mood" style="width: 85%"></div></div>
+              <span id="val-mood" class="stat-num">85</span>
+            </div>
+            <div class="wallet-pill" title="Neo-Yen">
+              <span class="yen-sym">¥</span><span id="val-yen">1200</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Action Buttons -->
+      <div class="hud-actions">
+        <button id="btn-exit-interior" class="hud-btn active-boost" hidden title="Step Back Outside to Tokyo 2035">
+          <span class="btn-icon">🚪</span><span class="btn-label">Exit</span>
+        </button>
+        <button id="btn-discover" class="hud-btn" title="Tokyo Stamp Book & Secrets (B)">
+          <span class="btn-icon">💮</span><span id="discover-label" class="btn-label">0/17</span>
+        </button>
+        <button id="btn-photo" class="hud-btn" title="Snap Tokyo 2035 Postcard Photo (P)">
+          <span class="btn-icon">📷</span><span class="btn-label">Snap</span>
+        </button>
+        <button id="btn-map" class="hud-btn" title="District Map & Fast Travel (M)">
+          <span class="btn-icon">🗺️</span><span class="btn-label">Map</span>
+        </button>
+        <button id="btn-dash" class="hud-btn" title="Toggle Solar Hover-Dash (Tab)">
+          <span class="btn-icon">⚡</span><span id="dash-label" class="btn-label">Walk</span>
+        </button>
+        <button id="btn-quests" class="hud-btn" title="Neighborhood Tasks (Q)">
+          <span class="btn-icon">📋</span><span class="btn-label">Tasks</span>
+          <span id="quest-badge" class="notif-dot" hidden></span>
+        </button>
+        <button id="btn-bag" class="hud-btn" title="Bag & Neighbors (I)">
+          <span class="btn-icon">🎒</span><span class="btn-label">Bag</span>
+        </button>
+        <button id="btn-emote" class="hud-btn" title="Wave / Emote (F)">
+          <span class="btn-icon">🐾</span>
+        </button>
+        <button id="btn-speed" class="hud-btn" title="Toggle Time Speed">
+          <span class="btn-icon">⏱</span><span id="speed-label" class="btn-label">1×</span>
+        </button>
+        <button id="btn-audio" class="hud-btn" title="Toggle Sound">
+          <span id="audio-icon" class="btn-icon">🔊</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Camera Shutter Flash & Scene Fade Curtain -->
+    <div id="photo-flash" class="photo-flash" hidden></div>
+    <div id="scene-fade" class="scene-fade"></div>
+
+    <!-- Tokyo Bay Fishing Mini-Game Bar -->
+    <div id="fishing-ui" class="fishing-ui" hidden>
+      <div class="fishing-title">🎣 Tokyo Bay Solar Fishing — Press <kbd>Space</kbd> or Click REEL in the green zone!</div>
+      <div class="fishing-track">
+        <div id="fishing-zone" class="fishing-zone"></div>
+        <div id="fishing-cursor" class="fishing-cursor"></div>
+      </div>
+      <div class="fishing-actions">
+        <button id="btn-reel" class="btn-primary">REEL IN!</button>
+        <button id="btn-cancel-fish" class="btn-ghost">Cancel</button>
+      </div>
+    </div>
+
+    <!-- Camera Zoom Controls (Bottom-Right above Minimap) -->
+    <div id="zoom-controls" class="zoom-controls" hidden title="Scroll wheel or +/- to Zoom In/Out">
+      <button id="btn-zoom-out" class="zoom-btn" aria-label="Zoom Out">−</button>
+      <span id="zoom-readout" class="zoom-readout">1.0×</span>
+      <button id="btn-zoom-in" class="zoom-btn" aria-label="Zoom In">+</button>
+    </div>
+
+    <!-- Live Minimap (Bottom-Right) -->
+    <div id="minimap-wrap" class="minimap-wrap" hidden title="Click to open District Map & Fast Travel (M)">
+      <canvas id="minimap-canvas" width="184" height="92"></canvas>
+      <div class="minimap-footer">
+        <span id="minimap-coords">0, 0</span>
+        <span class="minimap-hint">M · Fast Travel</span>
+      </div>
+    </div>
+
+    <!-- Active Objective Strip (compact top-left under status) -->
+    <div id="objective-strip" class="objective-strip" hidden>
+      <span class="obj-dot"></span>
+      <span id="objective-text">Explore Shimokita-Neo &amp; greet your neighbors</span>
+    </div>
+
+    <!-- Zone Banner -->
+    <div id="zone-banner" class="zone-banner" hidden>Sakura Hydro-Plaza</div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Contextual Interaction Prompt -->
+    <button id="interact-prompt" class="interact-prompt" hidden>
+      <kbd>E</kbd> <span id="interact-text">Talk to Mochi</span>
+    </button>
+
+    <!-- Dialogue / Shop / Activity Panel -->
+    <section id="dialogue-box" class="dialogue-box" hidden aria-live="polite">
+      <div class="dialogue-header">
+        <div class="speaker-meta">
+          <span id="dlg-speaker" class="dlg-speaker">Mochi</span>
+          <span id="dlg-role" class="dlg-role">Lop Rabbit · Kissa Usagi Barista</span>
+        </div>
+        <div id="dlg-hearts" class="dlg-hearts">♥♥♡♡♡</div>
+      </div>
+      <p id="dlg-text" class="dlg-text"></p>
+      <div id="dlg-choices" class="dlg-choices"></div>
+    </section>
+
+    <!-- Modal Drawer: Map, Discoveries, Bag, Friends & Quests -->
+    <div id="modal-backdrop" class="modal-backdrop" hidden>
+      <div class="modal-card" role="dialog" aria-modal="true">
+        <div class="modal-header">
+          <div class="modal-tabs">
+            <button class="tab-btn active" data-tab="discover">Stamp Book</button>
+            <button class="tab-btn" data-tab="map">District Map</button>
+            <button class="tab-btn" data-tab="quests">Tasks</button>
+            <button class="tab-btn" data-tab="bag">Bag</button>
+            <button class="tab-btn" data-tab="friends">Neighbors</button>
+          </div>
+          <button id="btn-close-modal" class="close-btn" aria-label="Close">✕</button>
+        </div>
+        <div id="modal-body" class="modal-body"></div>
+      </div>
+    </div>
+
+    <!-- IRL Tokyo 2035 Vending Machine Close-Up Scene -->
+    <div id="vending-overlay" class="vending-overlay" hidden>
+      <div class="vm-machine" role="dialog" aria-modal="true" aria-label="Tokyo 2035 Vending Machine">
+        <div class="vm-header">
+          <div class="vm-brand">
+            <span class="vm-brand-jp">自動販売機 2035</span>
+            <span id="vm-title" class="vm-brand-en">Shimokita Holo-Vend 2035</span>
+          </div>
+          <div class="vm-header-right">
+            <span class="vm-wallet-badge">Wallet <strong id="vm-wallet">¥1200</strong></span>
+            <button id="vm-close-btn" class="vm-exit-btn">Step Back (Esc)</button>
+          </div>
+        </div>
+
+        <!-- Illuminated Acrylic Glass Showcase -->
+        <div class="vm-glass-case">
+          <div class="vm-glass-glare"></div>
+          <div id="vm-shelf-0" class="vm-shelf"></div>
+          <div id="vm-shelf-1" class="vm-shelf"></div>
+        </div>
+
+        <!-- Middle Payment & Digital LED Deck -->
+        <div class="vm-deck">
+          <div class="vm-led-box">
+            <div class="vm-led-label">CREDIT / LUCKY 7777</div>
+            <div id="vm-led" class="vm-led-digits">0000</div>
+          </div>
+
+          <div class="vm-pay-controls">
+            <div class="vm-coin-group">
+              <span class="vm-sub-label">INSERT COINS (コイン)</span>
+              <div class="vm-coin-row">
+                <button class="vm-coin-btn bronze" data-coin="10">¥10</button>
+                <button class="vm-coin-btn silver" data-coin="100">¥100</button>
+                <button class="vm-coin-btn gold" data-coin="500">¥500</button>
+                <button id="vm-return-btn" class="vm-return-btn" title="Return Change (おつり)">おつり Return</button>
+              </div>
+            </div>
+
+            <button id="vm-ic-pad" class="vm-ic-pad" title="Tap Neko-IC (Suica 2035) Contactless Card">
+              <span class="vm-ic-wave">)))</span>
+              <span>
+                <strong>Neko-IC</strong>
+                <small>Suica 2035 Touch</small>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <div id="vm-status" class="vm-status">Insert Japanese coins or tap Neko-IC to light up the buttons!</div>
+
+        <!-- Bottom Translucent Pickup Flap (取り出し口) -->
+        <div class="vm-flap-well">
+          <div id="vm-tray" class="vm-tray"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Day Transition / Sleep Summary -->
+    <div id="day-summary" class="overlay-screen" hidden>
+      <div class="summary-card">
+        <div class="title-kicker">GOODNIGHT SHIMOKITA-NEO</div>
+        <h2 id="summary-title">End of Day 1</h2>
+        <p id="summary-body" class="summary-body"></p>
+        <button id="btn-next-day" class="btn-primary">Wake Up Refreshed</button>
+      </div>
+    </div>
+
+    <!-- Touch D-Pad (shown on touch devices) -->
+    <div id="touch-controls" class="touch-controls" hidden>
+      <div class="dpad">
+        <button class="dpad-btn up" data-dir="up">▲</button>
+        <button class="dpad-btn left" data-dir="left">◀</button>
+        <button class="dpad-btn right" data-dir="right">▶</button>
+        <button class="dpad-btn down" data-dir="down">▼</button>
+      </div>
+      <button id="touch-interact" class="touch-action-btn">Interact</button>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
